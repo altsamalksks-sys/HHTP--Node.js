@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Запросы</title>
+</head>
+<body>
+    <h2>Проверка запросов</h2>
+
+    <label for="userId">ID:</label>
+    <input id="userId" type="number" value="1">
+    <br><br>
+
+    <label for="userName">Имя:</label>
+    <input id="userName" type="text" value="Анна">
+    <br><br>
+
+    <button id="getUsers" type="button">GET</button>
+    <button id="getUser" type="button">GET по ID</button>
+    <button id="addUser" type="button">POST</button>
+    <button id="updateUser" type="button">PUT</button>
+    <button id="deleteUser" type="button">DELETE</button>
+
+    <p id="request">Запрос:</p>
+    <p id="status" aria-live="polite">Статус:</p>
+    <pre id="result"></pre>
+
+    <script>
+        async function sendRequest(method, byId = false) {
+            const id = document.getElementById("userId").value;
+            const name = document.getElementById("userName").value;
+            let url = "/users";
+
+            if (byId || method === "PUT" || method === "DELETE") {
+                url += "/" + encodeURIComponent(id);
+            }
+
+            const options = { method: method };
+            if (method === "POST" || method === "PUT") {
+                options.headers = { "Content-Type": "application/json" };
+                options.body = JSON.stringify({ name: name });
+            }
+
+            document.getElementById("request").textContent = "Запрос: " + method + " " + url;
+            document.getElementById("status").textContent = "Статус: отправка...";
+            document.getElementById("result").textContent = "";
+
+            try {
+                const response = await fetch(url, options);
+                const data = await response.json();
+                document.getElementById("status").textContent = "Статус: " + response.status;
+                document.getElementById("result").textContent = JSON.stringify(data, null, 2);
+
+                if (method === "POST" && response.ok) {
+                    document.getElementById("userId").value = data.id;
+                }
+            } catch (error) {
+                document.getElementById("status").textContent = "Ошибка соединения";
+                document.getElementById("result").textContent = "Проверь, запущен ли сервер.";
+            }
+        }
+
+        document.getElementById("getUsers").addEventListener("click", () => sendRequest("GET"));
+        document.getElementById("getUser").addEventListener("click", () => sendRequest("GET", true));
+        document.getElementById("addUser").addEventListener("click", () => sendRequest("POST"));
+        document.getElementById("updateUser").addEventListener("click", () => sendRequest("PUT"));
+        document.getElementById("deleteUser").addEventListener("click", () => sendRequest("DELETE"));
+    </script>
+</body>
+</html>
